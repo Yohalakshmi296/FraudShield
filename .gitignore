@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.pytest_cache/
+
+# Data and generated artifacts (do not upload the Kaggle dataset/model)
+data/creditcard.csv
+data/creditcard_test.csv
+backend/artifacts/
+backend/fraudshield.db
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Editors / OS
+.vscode/
+.DS_Store
+Thumbs.db
