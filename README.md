@@ -1,107 +1,447 @@
-# FraudShield — Credit Card Fraud Detection
+# FraudShield — Credit Card Fraud Detection System
 
-A full-stack portfolio project for detecting potentially fraudulent credit-card transactions.
+**An end-to-end machine learning application for detecting potentially fraudulent credit card transactions using Logistic Regression and Random Forest.**
 
-## Stack
-- Python, Pandas, NumPy, scikit-learn
-- FastAPI + Uvicorn
-- React + Vite
-- SQLite (local prediction history)
-- Recharts
+FraudShield is a full-stack machine learning project that analyzes credit card transactions, predicts the likelihood of fraud, and provides an interactive dashboard for monitoring transaction activity and model performance.
 
-## Important dataset note
-This project uses the European Credit Card Fraud Detection dataset from Kaggle:
+The application supports individual transaction predictions as well as bulk CSV analysis, making it possible to evaluate transactions through a simple web interface.
+
+---
+
+## Application Preview
+
+### Dashboard
+![FraudShield Dashboard](docs/images/dashboard.png)
+
+### Single Transaction Prediction
+![Transaction Prediction](docs/images/prediction.png)
+
+### Bulk CSV Analysis
+![Bulk Analysis](docs/images/bulk-analysis.png)
+
+### Prediction History
+![Prediction History](docs/images/history.png)
+
+### Model Performance
+![Model Performance](docs/images/model-performance.png)
+
+---
+
+## Features
+
+### 1. Interactive Dashboard
+- Monitor the total number of analyzed transactions.
+- View potential fraud and legitimate transaction counts.
+- Track the overall flagged transaction rate.
+- Visualize recent fraud risk scores.
+- View the distribution of predicted transaction classes.
+
+### 2. Individual Transaction Prediction
+- Enter transaction features through an interactive form.
+- Analyze individual transactions using the trained machine learning model.
+- Receive a fraud probability score.
+- Classify transactions as potentially fraudulent or legitimate.
+- Load sample transaction data for testing.
+
+### 3. Bulk CSV Analysis
+- Upload a CSV file containing multiple transactions.
+- Analyze up to 10,000 rows per upload.
+- Generate predictions for multiple transactions in a single request.
+- View the distribution of predicted fraudulent and legitimate transactions.
+
+**Expected CSV columns:**
+
+`Time`, `Amount`, `V1`, `V2`, ..., `V28`
+
+The original `Class` column, if present, is ignored during prediction.
+
+### 4. Machine Learning Model Evaluation
+Two machine learning algorithms are implemented and evaluated:
+
+- Logistic Regression
+- Random Forest Classifier
+
+The model performance section displays:
+- Accuracy
+- Precision
+- Recall
+- F1-score
+- ROC-AUC
+- PR-AUC
+- Confusion Matrix
+
+### 5. Prediction History
+- Store prediction records in a local SQLite database.
+- View recent transaction predictions.
+- Track transaction IDs, amounts, fraud scores and classifications.
+- Identify whether predictions originated from individual or CSV analysis.
+
+---
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Frontend | React.js, Vite, JavaScript |
+| UI Styling | CSS |
+| Backend | Python, FastAPI |
+| Machine Learning | Scikit-learn |
+| Data Processing | Pandas, NumPy |
+| Model Persistence | Joblib |
+| Database | SQLite |
+| API Documentation | Swagger UI |
+| Version Control | Git, GitHub |
+
+---
+
+## System Architecture
+
+FraudShield follows a frontend-backend architecture in which the React application communicates with a Python FastAPI backend through REST APIs.
+
+```mermaid
+flowchart TD
+    A[User] --> B[React Frontend]
+    B --> C[FastAPI Backend]
+    C --> D[Input Validation]
+    D --> E[Feature Processing]
+    E --> F[Trained ML Models]
+    F --> G[Fraud Prediction]
+    G --> H[Prediction Result]
+    G --> I[SQLite Database]
+    I --> J[Prediction History]
+    H --> B
+    J --> B
+```
+
+### Workflow
+
+1. The user enters transaction details or uploads a CSV file.
+2. The React frontend sends the input to the FastAPI backend.
+3. The backend validates and processes the transaction features.
+4. The trained machine learning model generates predictions.
+5. The prediction results are returned to the frontend.
+6. Prediction records are stored in SQLite.
+7. The dashboard and history section display the available results.
+
+---
+
+## Machine Learning Approach
+
+### Dataset
+
+FraudShield uses the **European Credit Card Fraud Detection Dataset** available on Kaggle.
+
+Dataset: [Credit Card Fraud Detection — Kaggle](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud)
+
+The dataset contains anonymized credit card transaction information.
+
+Important features include:
+
+| Feature | Description |
+|---|---|
+| Time | Seconds elapsed between the transaction and the first transaction in the dataset |
+| Amount | Transaction amount |
+| V1–V28 | Anonymized numerical features obtained through PCA |
+| Class | Target variable indicating legitimate or fraudulent transactions |
+
+The target variable is:
+
+- `0` — Legitimate transaction
+- `1` — Fraudulent transaction
+
+The `Class` column is used for model training and evaluation, but is not used as an input during prediction.
+
+### Models Implemented
+
+**1. Logistic Regression**
+
+A supervised classification algorithm used as a baseline model for identifying fraudulent transactions.
+
+**2. Random Forest**
+
+An ensemble learning algorithm that combines multiple decision trees to perform classification.
+
+Both models are evaluated using a stratified holdout test set.
+
+### Evaluation Metrics
+
+Fraud detection is an imbalanced classification problem because legitimate transactions significantly outnumber fraudulent transactions.
+
+Therefore, accuracy alone is not sufficient to evaluate model performance.
+
+FraudShield uses multiple evaluation metrics, including:
+
+- **Precision:** Measures how many transactions predicted as fraudulent are actually fraudulent.
+- **Recall:** Measures how many actual fraudulent transactions are successfully identified.
+- **F1-score:** Harmonic mean of precision and recall.
+- **ROC-AUC:** Measures the model's ability to distinguish between the two classes across classification thresholds.
+- **PR-AUC:** Evaluates the precision-recall trade-off, particularly useful for imbalanced datasets.
+
+### Random Forest Evaluation Results
+
+The following results are displayed in the current application.
+
+| Metric | Score |
+|---|---:|
+| Accuracy | 97.55% |
+| Precision | 6.10% |
+| Recall | 91.84% |
+| F1-score | 11.44% |
+| ROC-AUC | 97.21% |
+| PR-AUC | 71.90% |
+
+**Confusion Matrix**
+
+| Classification | Count |
+|---|---:|
+| True Negatives | 55,478 |
+| False Positives | 1,386 |
+| False Negatives | 8 |
+| True Positives | 90 |
+
+**Interpretation:** The evaluated Random Forest model achieves high recall, identifying most fraudulent transactions in the holdout test set. However, its relatively low precision indicates a substantial number of false positives.
+
+This demonstrates the importance of balancing fraud detection and false alarm rates when developing fraud detection systems.
+
+---
+
+## Installation and Setup
+
+Follow these instructions to run FraudShield locally.
+
+### Prerequisites
+
+Make sure the following tools are installed:
+
+- Python 3.10 or later
+- Node.js 20 or later
+- npm
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Yohalakshmi296/FraudShield.git
+```
+
+Navigate into the project:
+
+```bash
+cd FraudShield
+```
+
+### 2. Download the Dataset
+
+Download the European Credit Card Fraud Detection dataset from:
+
 https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
 
-Download `creditcard.csv` and place it at `data/creditcard.csv`. Do not commit the full dataset to GitHub.
-The dataset's V1–V28 fields are anonymised PCA features. This demo is an educational prototype, not a production banking/fraud-prevention system.
+Place the downloaded `creditcard.csv` file inside the `data/` directory.
 
-## Requirements
-- Python 3.10 or newer
-- Node.js 20 or newer (18+ may also work)
-- Git (for GitHub upload)
+The dataset is not included in this repository because of its size.
 
-## 1. Project setup
-Open this folder in VS Code.
+Your folder structure should look like:
 
-### Backend (Windows PowerShell)
-```powershell
+```text
+FraudShield/
+│
+├── backend/
+├── frontend/
+├── data/
+│   ├── creditcard.csv
+│   ├── README.md
+│   └── sample_template.csv
+│
+├── .gitignore
+└── README.md
+```
+
+### 3. Backend Setup
+
+Open a terminal in the project directory.
+
+Navigate to the backend:
+
+```bash
 cd backend
-py -m venv .venv
+```
+
+Create a Python virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Activate the environment on Windows PowerShell:
+
+```powershell
 .venv\Scripts\Activate.ps1
+```
+
+Install the dependencies:
+
+```bash
 pip install -r requirements.txt
-cd ..
 ```
 
-If PowerShell blocks activation, run:
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-```
-Then activate the environment again.
+### 4. Train the Machine Learning Models
 
-### Put the dataset in place
-Your file should be:
-`FraudShield/data/creditcard.csv`
+Make sure the dataset is present inside the `data/` directory.
 
-### Train the model
-From the project root:
-```powershell
-cd backend
+From the `backend/` directory, execute:
+
+```bash
 python train.py
 ```
-Training creates:
-- `backend/artifacts/fraud_model.joblib`
-- `backend/artifacts/metrics.json`
 
-The script compares Logistic Regression and Random Forest using a stratified holdout set. It selects the model with the higher Average Precision (PR-AUC). Scaling and class weighting are handled inside the training pipeline. No oversampling is applied before splitting, avoiding data leakage.
+This trains the implemented models and generates the model artifacts and evaluation metrics required by the application.
 
-## 2. Start the backend
-Keep the terminal in `backend` with the virtual environment activated:
-```powershell
-uvicorn app.main:app --reload
+### 5. Start the Backend Server
+
+From the `backend/` directory, run:
+
+```bash
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
-Backend: http://localhost:8000
-API documentation: http://localhost:8000/docs
 
-## 3. Start the frontend
-Open a SECOND terminal in VS Code:
-```powershell
+The backend API will be available at:
+
+http://localhost:8000
+
+Interactive API documentation:
+
+http://localhost:8000/docs
+
+Keep this terminal running.
+
+### 6. Frontend Setup
+
+Open a second terminal in the main project directory.
+
+Navigate to the frontend:
+
+```bash
 cd frontend
+```
+
+Install the frontend dependencies:
+
+```bash
 npm install
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
-Frontend: http://localhost:5173
 
-The frontend is configured to call `http://localhost:8000`. Keep both terminals running while using the app.
+Open the application in your browser:
 
-## 4. Use the app
-- Dashboard: summary and recent prediction history.
-- Predict: load a sample row from the local dataset or enter all 30 features.
-- Bulk analysis: upload a CSV containing `Time`, `Amount`, and `V1` through `V28`.
-- Model performance: view the holdout-set metrics from training.
+http://localhost:5173
 
-For bulk upload, the CSV can be the original Kaggle file; if it contains `Class`, that column is ignored during prediction. Predictions are not ground truth. Use a labelled holdout dataset only for model evaluation.
+**FraudShield should now be running locally.**
 
-## 5. GitHub
-Before uploading, check `.gitignore`. The dataset, virtual environment, local database and model artifacts are excluded. The README and source code should be committed.
+---
 
-```powershell
-git init
-git add .
-git status
-git commit -m "Build FraudShield fraud detection application"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/FraudShield.git
-git push -u origin main
+## Project Structure
+
+```text
+FraudShield/
+│
+├── backend/
+│   ├── app/
+│   │   ├── __init__.py
+│   │   └── main.py
+│   │
+│   ├── requirements.txt
+│   └── train.py
+│
+├── frontend/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── api.js
+│   │   ├── main.jsx
+│   │   └── styles.css
+│   │
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   └── vite.config.js
+│
+├── data/
+│   ├── README.md
+│   └── sample_template.csv
+│
+├── docs/
+│   └── images/
+│       ├── dashboard.png
+│       ├── prediction.png
+│       ├── bulk-analysis.png
+│       ├── history.png
+│       └── model-performance.png
+│
+├── .gitignore
+└── README.md
 ```
-Replace `YOUR-USERNAME` with your GitHub username. Create an empty public repository named `FraudShield` on GitHub first. Do not add a README on GitHub if you already have this local README.
 
-## Troubleshooting
-- `Dataset not found`: confirm `data/creditcard.csv` exists at the project root.
-- `Model not found`: run `python train.py` from the `backend` folder.
-- `ModuleNotFoundError`: activate `.venv` and run `pip install -r requirements.txt`.
-- Frontend cannot reach backend: make sure Uvicorn is running at port 8000.
-- Port in use: stop the other process or run Uvicorn on another port and update `frontend/src/api.js`.
+---
 
-## Project limitations
-The Kaggle dataset contains anonymised features, not merchant names, card numbers, or customer profiles. The probability is a model score, not a calibrated real-world probability of fraud. Thresholds should be selected based on the cost of false positives and false negatives. Do not use this demo to make real financial decisions.
+## Future Improvements
+
+The following features are planned for future versions:
+
+- User registration and login functionality.
+- Individual user accounts and personalized prediction history.
+- Separate guest and registered-user experiences.
+- Export bulk analysis results as CSV.
+- Improved model optimization to reduce false positives.
+- Additional machine learning algorithms.
+- Cloud deployment and persistent database hosting.
+
+---
+
+## Learning Outcomes
+
+This project provides practical experience with:
+
+- End-to-end machine learning application development.
+- Supervised machine learning and classification.
+- Imbalanced dataset evaluation.
+- Data preprocessing and feature engineering.
+- Building REST APIs using FastAPI.
+- Developing interactive interfaces using React.
+- Integrating machine learning models with a web application.
+- Database integration using SQLite.
+- Git and GitHub version control.
+- Full-stack application architecture.
+
+---
+
+## Disclaimer
+
+FraudShield is an educational machine learning portfolio project.
+
+It is intended for learning, experimentation and demonstration purposes only. Predictions should not be used as the sole basis for real financial decisions.
+
+---
+
+## Author
+
+**Yohalakshmi**
+
+Computer Science and Engineering Student
+
+GitHub: [@Yohalakshmi296](https://github.com/Yohalakshmi296)
+
+---
+
+## Support
+
+If you find this project interesting, consider giving the repository a star!
+
+**Repository:** https://github.com/Yohalakshmi296/FraudShield
+
+---
+
+*Built as a hands-on machine learning and full-stack development project.*
